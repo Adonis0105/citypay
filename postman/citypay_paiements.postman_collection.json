@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "CityPay - Paiements (FR)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Initier un paiement (stub): accepte msisdn direct ou qr_payload/nfc_payload."
+  },
+  "item": [
+    {
+      "name": "Initier paiement (msisdn direct)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Idempotency-Key", "value": "" }
+        ],
+        "url": { "raw": "{{base_url}}/api/paiements/initier/", "host": ["{{base_url}}"], "path": ["api", "paiements", "initier", ""] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"msisdn\": \"22890000000\",\n  \"montant\": 1500,\n  \"operateur\": \"flooz\",\n  \"description\": \"Commande #1234\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Initier paiement (QR URI)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/paiements/initier/", "host": ["{{base_url}}"], "path": ["api", "paiements", "initier", ""] },
+        "body": { "mode": "raw", "raw": "{\n  \"qr_payload\": \"flooz:22890000000\",\n  \"montant\": 1500,\n  \"operateur\": \"flooz\"\n}" }
+      },
+      "response": []
+    },
+    {
+      "name": "Initier paiement (NFC JSON)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/paiements/initier/", "host": ["{{base_url}}"], "path": ["api", "paiements", "initier", ""] },
+        "body": { "mode": "raw", "raw": "{\n  \"nfc_payload\": \"{\\\"msisdn\\\":\\\"22890000000\\\"}\",\n  \"montant\": 2000,\n  \"operateur\": \"tmoney\"\n}" }
+      },
+      "response": []
+    }
+  ],
+  "variable": [ { "key": "base_url", "value": "http://127.0.0.1:8000" } ]
+}

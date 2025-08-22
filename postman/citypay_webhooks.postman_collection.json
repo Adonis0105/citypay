@@ -1,0 +1,129 @@
+{
+  "info": {
+    "name": "CityPay - Webhooks (FR)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Simuler les webhooks Flooz/TMoney pour finaliser une transaction. Utiliser la reference_operateur renvoyée par l'initiation."
+  },
+  "item": [
+    {
+      "name": "Webhook Flooz → success",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+              "const secret = pm.environment.get('flooz_webhook_secret') || '';",
+              "if (secret) {",
+              "  const sig = 'sha256=' + CryptoJS.HmacSHA256(body, secret).toString(CryptoJS.enc.Hex);",
+              "  pm.variables.set('x_sig', sig);",
+              "} else { pm.variables.unset('x_sig'); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, {"key": "X-Signature", "value": "{{x_sig}}"} ],
+        "url": { "raw": "{{base_url}}/api/webhooks/flooz/", "host": ["{{base_url}}"], "path": ["api", "webhooks", "flooz", ""] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{reference_operateur}}\",\n  \"statut\": \"success\",\n  \"payload\": { \"code\": \"00\", \"message\": \"Paiement confirmé (stub)\" }\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Webhook Flooz → failed",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+              "const secret = pm.environment.get('flooz_webhook_secret') || '';",
+              "if (secret) {",
+              "  const sig = 'sha256=' + CryptoJS.HmacSHA256(body, secret).toString(CryptoJS.enc.Hex);",
+              "  pm.variables.set('x_sig', sig);",
+              "} else { pm.variables.unset('x_sig'); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, {"key": "X-Signature", "value": "{{x_sig}}"} ],
+        "url": { "raw": "{{base_url}}/api/webhooks/flooz/", "host": ["{{base_url}}"], "path": ["api", "webhooks", "flooz", ""] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{reference_operateur}}\",\n  \"statut\": \"failed\",\n  \"payload\": { \"code\": \"99\", \"message\": \"Paiement refusé (stub)\" }\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Webhook TMoney → success",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+              "const secret = pm.environment.get('tmoney_webhook_secret') || '';",
+              "if (secret) {",
+              "  const sig = 'sha256=' + CryptoJS.HmacSHA256(body, secret).toString(CryptoJS.enc.Hex);",
+              "  pm.variables.set('x_sig', sig);",
+              "} else { pm.variables.unset('x_sig'); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, {"key": "X-Signature", "value": "{{x_sig}}"} ],
+        "url": { "raw": "{{base_url}}/api/webhooks/tmoney/", "host": ["{{base_url}}"], "path": ["api", "webhooks", "tmoney", ""] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{reference_operateur}}\",\n  \"statut\": \"success\",\n  \"payload\": { \"code\": \"00\", \"message\": \"Paiement confirmé (stub)\" }\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Webhook TMoney → failed",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+              "const secret = pm.environment.get('tmoney_webhook_secret') || '';",
+              "if (secret) {",
+              "  const sig = 'sha256=' + CryptoJS.HmacSHA256(body, secret).toString(CryptoJS.enc.Hex);",
+              "  pm.variables.set('x_sig', sig);",
+              "} else { pm.variables.unset('x_sig'); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, {"key": "X-Signature", "value": "{{x_sig}}"} ],
+        "url": { "raw": "{{base_url}}/api/webhooks/tmoney/", "host": ["{{base_url}}"], "path": ["api", "webhooks", "tmoney", ""] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{reference_operateur}}\",\n  \"statut\": \"failed\",\n  \"payload\": { \"code\": \"99\", \"message\": \"Paiement refusé (stub)\" }\n}"
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "reference_operateur", "value": "" }
+  ]
+}

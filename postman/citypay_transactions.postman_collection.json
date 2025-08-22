@@ -1,0 +1,52 @@
+{
+  "info": {
+    "name": "CityPay - Transactions (FR)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection Postman pour créer et lister les transactions d'un marchand. Requiert Authorization: Bearer {{access_token}} (utilisez l'access de la collection Auth)."
+  },
+  "item": [
+    {
+      "name": "Créer une transaction (test)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/transactions/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "transactions", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"msisdn_client\": \"22890000000\",\n  \"montant\": 1000,\n  \"operateur\": \"flooz\",\n  \"description\": \"Test création locale\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Lister mes transactions",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/transactions/?statut=&date_debut=&date_fin=",
+          "host": ["{{base_url}}"],
+          "path": ["api", "transactions", ""],
+          "query": [
+            { "key": "statut", "value": "" },
+            { "key": "date_debut", "value": "" },
+            { "key": "date_fin", "value": "" }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" }
+  ]
+}

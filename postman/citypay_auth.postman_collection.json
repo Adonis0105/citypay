@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "CityPay - Auth (FR)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection Postman pour tester l'authentification marchands (inscription, connexion JWT, rafraîchir, déconnexion) en français."
+  },
+  "item": [
+    {
+      "name": "Inscription marchand",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/marchands/inscription/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "marchands", "inscription", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"marchand@example.com\",\n  \"mot_de_passe\": \"MotDePasseSecurise123\",\n  \"nom\": \"Boutique Démo\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Connexion (JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set('access_token', data.access);",
+              "  pm.collectionVariables.set('refresh_token', data.refresh);",
+              "  pm.test('Jetons enregistrés', function () {",
+              "    pm.expect(!!data.access).to.be.true;",
+              "    pm.expect(!!data.refresh).to.be.true;",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/auth/connexion/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "connexion", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"marchand@example.com\",\n  \"mot_de_passe\": \"MotDePasseSecurise123\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Rafraîchir (nouveau access)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Injecter automatiquement le refresh depuis les variables",
+              "pm.variables.set('body_refresh', JSON.stringify({ refresh: pm.collectionVariables.get('refresh_token') }));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set('access_token', data.access);",
+              "  pm.test('Access renouvelé', function () { pm.expect(!!data.access).to.be.true; });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/auth/rafraichir/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "rafraichir", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{body_refresh}}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Déconnexion (blacklist refresh)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('body_logout', JSON.stringify({ refresh: pm.collectionVariables.get('refresh_token') }));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('access_token');",
+              "pm.collectionVariables.unset('refresh_token');",
+              "pm.test('Tokens nettoyés', function () { pm.expect(true).to.be.true; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/auth/deconnexion/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "deconnexion", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{body_logout}}"
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" }
+  ]
+}
